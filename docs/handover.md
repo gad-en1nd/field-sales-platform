@@ -16,7 +16,7 @@
 | 默认名额、默认冷却天数、“曾经合作”天数（`settings.ts` 的 `day_quota`、`cooldown_days`、`lapsed_days`） | 换成演示值。存在库里、后台可改，从线上恢复的库以库里的为准 |
 | 打卡复核（`settings.ts` 的 `checkin_radius_m`、`accuracy_max_m`、`trip_*`、`photo_gap_min`、`late_upload_hours`、`review_auto_days`；`domain/checkin.ts` 的时间界限与 `SIMILAR_STORE_M`） | 换成演示值。`settings.ts` 里的存在库里、后台可改，从线上恢复的库以库里的为准；`domain/checkin.ts` 的按私下移交的值改 |
 | 资料留存与登录（`settings.ts` 的 `media_retention_days`、`contact_purge_years`、`login_*`、`session_days`，以及 `drizzle/0001_rules.sql` 里保留天数的兜底值） | 换成演示值，不代表线上的留存期限。实际期限私下移交，从线上恢复的库以库里的为准 |
-| 月度更新（`monthly/compare.ts` 的 `NEAR`，`monthly/run.ts` 的 `FUZZY_MIN` 等相似度界限，以及 `run.ts`、`routes/monthly.ts` 里的回看天数） | 换成演示值，写在代码里 |
+| 月度更新（`monthly/compare.ts` 的 `NEAR`、`OFFLINE_AFTER`（门店下线判定次数），`monthly/run.ts` 的 `FUZZY_MIN` 等相似度界限，以及 `run.ts`、`routes/monthly.ts` 里的回看天数） | 换成演示值，写在代码里 |
 | 门店下线原因的写法 | 改成“连续搜不到”，不再写次数。从线上恢复的库里是旧写法，见下文第 3 步 |
 | 下周草稿生成日（`domain/week.ts` 的 `DRAFT_OPEN_DAY`）、每天名额上限（`QUOTA_MAX`，在 `domain/settings.ts` 与 `shared/checkin.ts` 各一份）、拜访新鲜度分档（`LocalView.vue` 的 `FRESH`） | 换成演示值，写在代码里 |
 | 迁移快照标识（`drizzle/meta/*_snapshot.json` 的 `id`、`prevId`） | 重新生成，前后引用保持连续；只影响 `drizzle-kit generate`，不影响已有数据库 |

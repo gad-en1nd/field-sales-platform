@@ -1,5 +1,5 @@
 // 月度更新落库：比对结果写进门店库与变更清单，待确认项的确认 / 驳回 / 撤销，新客户对门店。
-import { and, desc, eq, gte, inArray, isNull, ne, notExists, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, ne, notExists, sql } from "drizzle-orm";
 import { HttpError } from "../app.ts";
 import type { Actor } from "../access/policy.ts";
 import type { Db } from "../db/client.ts";
@@ -33,12 +33,38 @@ export async function loadOld(db: Db, cityId: number, month?: string): Promise<O
   const linked = new Set((await db.selectDistinct({ s: customerStore.storeId }).from(customerStore)
     .where(and(inArray(customerStore.storeId, ids), isNull(customerStore.validTo)))).map((x) => x.s));
   const visited = new Set((await db.selectDistinct({ s: checkin.storeId }).from(checkin).where(inArray(checkin.storeId, ids))).map((x) => x.s));
-  const suspect = new Set(month ? (await db.select({ s: change.storeId }).from(change).innerJoin(monthUpdate, eq(monthUpdate.id, change.monthUpdateId))
-    .where(and(eq(monthUpdate.cityId, cityId), eq(monthUpdate.month, month), eq(change.kind, "疑似关店")))).map((x) => x.s) : []);
+  const suspectRows = await db.select({ s: change.storeId, m: monthUpdate.month, before: change.before })
+    .from(change).innerJoin(monthUpdate, eq(monthUpdate.id, change.monthUpdateId))
+    .where(and(eq(monthUpdate.cityId, cityId), eq(change.kind, "疑似关店"), inArray(change.storeId, ids)))
+    .orderBy(asc(change.id));
+  const suspect = new Set<number>();
+  const byStore = new Map<number, { m: string; before: unknown }[]>();
+  for (const r of suspectRows) {
+    if (r.s == null) continue;
+    if (month && r.m === month) suspect.add(r.s);
+    const list = byStore.get(r.s);
+    if (list) list.push({ m: r.m, before: r.before });
+    else byStore.set(r.s, [{ m: r.m, before: r.before }]);
+  }
+  const missed = new Map<number, number>();
+  for (const [sid, rows] of byStore) {
+    let start = 0;
+    for (let i = 0; i < rows.length; i++) {
+      const b = rows[i]!.before as { status?: unknown } | null;
+      if (!b || b.status === "在营") start = i;
+    }
+    const ms = new Set<string>();
+    for (let i = start; i < rows.length; i++) {
+      const m = rows[i]!.m;
+      if (!month || m !== month) ms.add(m);
+    }
+    missed.set(sid, ms.size);
+  }
   return ss.map(({ s, poi }) => {
     const m = snaps.get(s.id);
     return {
-      id: s.id, poiId: poi, name: s.name, brandKey: s.brandKey, lng: s.lng, lat: s.lat, status: s.status, source: s.source, suspectThisMonth: suspect.has(s.id),
+      id: s.id, poiId: poi, name: s.name, brandKey: s.brandKey, lng: s.lng, lat: s.lat, status: s.status, source: s.source,
+      suspectThisMonth: suspect.has(s.id), missedMonths: missed.get(s.id) ?? 0,
       coop: linked.has(s.id), history: linked.has(s.id) || visited.has(s.id),
       tel: m?.tel ?? null, hours: m?.hours ?? null, address: s.address, typecode: m?.typecode ?? null, paused: !!m?.paused,
     };

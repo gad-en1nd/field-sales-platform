@@ -8,8 +8,8 @@ import {
   change, city, customer, customerStore, district, monthUpdate, salesperson, store, storeMonth, storePoi, storeReport,
 } from "../src/db/schema/index.ts";
 import type { AmapPoi } from "../src/domain/storeRules.ts";
-import { compare, type OldStore } from "../src/monthly/compare.ts";
-import { coreName, dice, judgeCustomer, loadOld, matchNewCustomers } from "../src/monthly/run.ts";
+import { compare, OFFLINE_AFTER, type OldStore } from "../src/monthly/compare.ts";
+import { applyCompare, coreName, dice, judgeCustomer, loadOld, matchNewCustomers } from "../src/monthly/run.ts";
 import { setAmapFetcher } from "../src/routes/monthly.ts";
 import { AmapStop } from "../src/monthly/amap.ts";
 import { freshDb, login, PHONE } from "./helpers.ts";
@@ -28,9 +28,10 @@ describe("比对规则", () => {
   it("照常、信息变化、换招牌、重新出现、疑似关店、下线、疑似换 ID、新店", () => {
     const olds = [
       old(1, { name: "店1号", brandKey: "店1号" }), old(2, { tel: "0000-0" }), old(3, { name: "老招牌", brandKey: "老招牌" }), old(4, { status: "疑似关店" }),
-      old(5), old(6, { status: "疑似关店" }), old(7, { status: "疑似关店", coop: true }),
+      old(5), old(6, { status: "疑似关店", missedMonths: OFFLINE_AFTER - 1 }), old(7, { status: "疑似关店", missedMonths: OFFLINE_AFTER - 1, coop: true }),
       old(8, { name: "蓝松湖咖啡(一店)", brandKey: "蓝松湖" }), old(9, { name: "蓝松湖咖啡(二店)", brandKey: "蓝松湖", history: true, coop: true }),
       old(10, { status: "疑似关店", suspectThisMonth: true }),
+      old(11, { status: "疑似关店", missedMonths: 1 }),
     ];
     const pois = [
       poi("P1", "店1号", 116.7, 39.61), poi("P2", "店2", 116.7, 39.62), poi("P3", "新招牌咖啡", 116.7, 39.63), poi("P4", "店4", 116.7, 39.64),
@@ -41,6 +42,7 @@ describe("比对规则", () => {
     const ch = compare(olds, pois, new Set());
     const k = (id: number) => ch.find((c) => "storeId" in c && c.storeId === id)?.kind;
     expect([k(1), k(2), k(3), k(4), k(5), k(6), k(7)]).toEqual(["照常", "信息变化", "换招牌", "重新出现", "疑似关店", "下线", "下线"]);
+    expect(k(11)).toBe(1 + 1 < OFFLINE_AFTER ? "疑似关店" : "下线");
     expect(ch.find((c) => c.kind === "下线" && c.storeId === 7)).toMatchObject({ confirm: true }); // 已合作的进待确认
     expect(ch.find((c) => c.kind === "疑似换ID" && c.storeId === 8)).toMatchObject({ confirm: false }); // 没历史的自动合并
     expect(ch.find((c) => c.kind === "疑似换ID" && c.storeId === 9)).toMatchObject({ confirm: true });
@@ -264,5 +266,55 @@ describe("月度更新接口", () => {
     expect((await o.call("GET", "/api/ops/month-update?city=SL")).json().closed.map((x: { code: string }) => x.code)).toContain(S[1]!.code);
     expect((await o.call("POST", `/api/ops/stores/${S[1]!.code}/reopen`, {})).statusCode).toBe(200);
     expect((await db.select().from(store).where(eq(store.id, S[1]!.id)))[0]!.status).toBe("在营");
+  });
+});
+
+describe("门店下线累计次数", () => {
+  let db2: Db, pool2: { end(): Promise<void> };
+  beforeAll(async () => { ({ db: db2, pool: pool2 } = await freshDb()); });
+  afterAll(async () => { await pool2.end(); });
+
+  it("连续搜不到满 OFFLINE_AFTER 个月才下线，同月重跑不多计，中途重新出现后次数重算", async () => {
+    const [cy] = await db2.select().from(city).where(eq(city.code, "SL"));
+    const picked = await db2.select({ id: store.id, name: store.name, lng: store.lng, lat: store.lat, poi: storePoi.poiId })
+      .from(store)
+      .innerJoin(storePoi, and(eq(storePoi.storeId, store.id), isNull(storePoi.validTo)))
+      .where(and(eq(store.cityId, cy!.id), eq(store.status, "在营"), isNull(store.outsideCity)))
+      .limit(2);
+    const [a, b] = picked as [typeof picked[number], typeof picked[number]];
+    const ym = (i: number) => `${2090 + Math.floor((i - 1) / 12)}-${String(((i - 1) % 12) + 1).padStart(2, "0")}`;
+    const mkMu = async (m: string) => (await db2.insert(monthUpdate).values({ cityId: cy!.id, month: m }).returning())[0]!;
+    const statusOf = async (id: number) => (await db2.select({ status: store.status }).from(store).where(eq(store.id, id)))[0]!.status;
+
+    for (let k = 1; k < OFFLINE_AFTER; k++) {
+      const m = ym(k);
+      const mu = await mkMu(m);
+      await applyCompare(db2, mu.id, cy!.id, m, [], new Set(), true);
+      expect(await statusOf(a.id)).toBe("疑似关店");
+      expect(await statusOf(b.id)).toBe("疑似关店");
+      // 同月重跑不多计、不提前下线
+      await applyCompare(db2, mu.id, cy!.id, m, [], new Set(), true);
+      expect(await statusOf(a.id)).toBe("疑似关店");
+      expect(await statusOf(b.id)).toBe("疑似关店");
+    }
+
+    // 第 OFFLINE_AFTER 个月：a 仍搜不到 → 下线；b 重新出现 → 恢复在营
+    const mHit = ym(OFFLINE_AFTER);
+    const muHit = await mkMu(mHit);
+    await applyCompare(db2, muHit.id, cy!.id, mHit, [poi(b.poi, b.name, b.lng, b.lat)], new Set(), true);
+    expect(await statusOf(a.id)).toBe("下线");
+    expect(await statusOf(b.id)).toBe("在营");
+
+    // b 重新出现后再连续搜不到：重新从头累计，满 OFFLINE_AFTER 个月才下线
+    for (let k = 1; k < OFFLINE_AFTER; k++) {
+      const m = ym(OFFLINE_AFTER + k);
+      const mu = await mkMu(m);
+      await applyCompare(db2, mu.id, cy!.id, m, [], new Set(), true);
+      expect(await statusOf(b.id)).toBe("疑似关店");
+    }
+    const mEnd = ym(OFFLINE_AFTER * 2);
+    const muEnd = await mkMu(mEnd);
+    await applyCompare(db2, muEnd.id, cy!.id, mEnd, [], new Set(), true);
+    expect(await statusOf(b.id)).toBe("下线");
   });
 });

@@ -39,7 +39,7 @@
         </div></div>
         <div class="quota-summary">
           <button class="cc-btn sm" :class="{ 'all-days': day == null }" :aria-pressed="day == null" @click="day = null">全周</button>
-          <label class="total-quota cc-sub">一周总名额 <input class="cc-input" type="number" min="0" max="200" :value="capAll" :disabled="busy" aria-label="一周总名额" @keydown.enter="blur($event)" @change="setTotal(num($event))"></label>
+          <label class="total-quota cc-sub">一周总名额 <input class="cc-input" type="number" min="0" :max="totalMax" :value="capAll" :disabled="busy" aria-label="一周总名额" @keydown.enter="blur($event)" @change="setTotal(num($event))"></label>
           <span class="cc-sub">{{ isNext ? "下周" : "今天起" }}已排 {{ futureN }} / 名额 {{ cap }}</span>
           <span class="cc-sub">{{ laneCounts }}</span>
         </div>
@@ -186,6 +186,18 @@ const me = computed(() => data.value?.people.find((p) => p.code === data.value!.
 const mark = computed(() => data.value?.week.today ?? -1);
 const today = computed(() => Math.max(0, mark.value));
 const on = (d: number) => P.value?.items.filter((x) => x.disp === d) ?? [];
+function allocDays(q0: number[], from: number) {
+  let ds = [0, 1, 2, 3, 4, 5, 6].filter((d) => d >= from && q0[d]! > 0);
+  if (!ds.length) ds = [0, 1, 2, 3, 4].filter((d) => d >= from);
+  if (!ds.length) ds = [0, 1, 2, 3, 4, 5, 6].filter((d) => d >= from);
+  return ds;
+}
+const fixed = computed(() => (data.value?.quota ?? []).slice(0, today.value).reduce((a, b) => a + b, 0));
+const totalMax = computed(() => {
+  const q0 = data.value?.quota;
+  if (!q0) return 0;
+  return fixed.value + allocDays(q0, today.value).length * QUOTA_MAX;
+});
 const capAll = computed(() => data.value!.quota.reduce((a, b) => a + b, 0));
 const cap = computed(() => data.value!.quota.slice(today.value).reduce((a, b) => a + b, 0));
 const futureN = computed(() => P.value!.items.filter((x) => !x.done || x.disp >= today.value).length);
@@ -278,15 +290,12 @@ function setDay(d: number, v: number) {
 }
 /** 改一周总数：今天以前的不动；差额按天分摊到今天及以后原本有名额的日子（都没有就周一到周五），多出的零头给前面的日子 */
 function setTotal(t: number) {
-  const q0 = data.value!.quota, from = today.value, fixed = q0.slice(0, from).reduce((a, b) => a + b, 0);
-  if (!Number.isFinite(t) || t < fixed || t > 200) { showToast(`一周总名额填 ${fixed}–200${fixed ? `（今天以前的日子已占 ${fixed} 家）` : ""}`); return load(); }
   if (t === capAll.value) return;
-  let ds = [0, 1, 2, 3, 4, 5, 6].filter((d) => d >= from && q0[d]! > 0);
-  if (!ds.length) ds = [0, 1, 2, 3, 4].filter((d) => d >= from);
-  if (!ds.length) ds = [0, 1, 2, 3, 4, 5, 6].filter((d) => d >= from);
-  const left = t - fixed, base = Math.floor(left / ds.length), extra = left - base * ds.length;
+  const q0 = data.value!.quota, from = today.value, fix = fixed.value, max = totalMax.value;
+  if (!Number.isFinite(t) || t < fix || t > max) { showToast(`一周总名额填 ${fix}–${max}${fix ? `（今天以前的日子已占 ${fix} 家）` : ""}`); return load(); }
+  const ds = allocDays(q0, from);
+  const left = t - fix, base = Math.floor(left / ds.length), extra = left - base * ds.length;
   const q = q0.map((v, d) => (d < from ? v : ds.includes(d) ? base + (ds.indexOf(d) < extra ? 1 : 0) : 0));
-  if (q.some((v) => v > QUOTA_MAX)) { showToast(`摊到每天超过 ${QUOTA_MAX} 家，请改小一些`); return load(); }
   return saveQuota(q);
 }
 type QItem = { id: number; name: string; lane: string; day: number };

@@ -22,10 +22,10 @@
     </div>
     <div class="resale-columns">
       <div class="cc-box resale-box"><div class="cc-sechd"><h2 class="cc-h2">二批的品类与毛利</h2></div><MixBars v-if="d.resaleMix.length" :rows="d.resaleMix" /><div v-else class="cc-empty">没有二批供货</div></div>
-      <div class="cc-tip resale-questions"><div class="cc-sechd"><span v-html="ic('lightbulb')" /><h2 class="cc-h2">后续要单独回答的问题</h2></div><div><ol>
-        <li><b>渠道冲突</b>：这 {{ d.resale.length }} 家二批的下游是否和我们在{{ city?.name }}的终端客户重叠。</li>
-        <li v-if="d.resale.length"><b>依赖风险</b>：{{ d.resale[0]!.name }}一家占二批供货的 {{ share(d.resale[0]!.amt, rt) }}。</li>
-        <li><b>价差</b>：二批整体毛利率 {{ rt ? `${(d.resale.reduce((s, r) => s + r.gp, 0) / rt * 100).toFixed(1)}%` : "—" }}，终端奶制品 {{ d.milkMargin != null ? `${d.milkMargin}%` : "—" }}。</li>
+      <div class="cc-tip resale-questions"><div class="cc-sechd"><span v-html="ic('lightbulb')" /><h2 class="cc-h2">可继续分析的方向</h2></div><div><ol>
+        <li><b>渠道覆盖</b>：当前有 {{ d.resale.length }} 家二批，其下游门店与{{ city?.name }}终端客户是否重叠尚无数据。</li>
+        <li v-if="d.resale.length"><b>客户集中度</b>：最大一家二批（{{ d.resale[0]!.name }}）占二批供货的 {{ share(d.resale[0]!.amt, rt) }}。</li>
+        <li><b>渠道毛利率</b>：二批整体毛利率 {{ rt ? `${(d.resale.reduce((s, r) => s + r.gp, 0) / rt * 100).toFixed(1)}%` : "—" }}，终端奶制品 {{ d.milkMargin != null ? `${d.milkMargin}%` : "—" }}。</li>
       </ol></div></div>
     </div>
     <section v-for="[h, , rows] in tables" :key="h"><div class="cc-sechd"><h2 class="cc-h2">{{ h }} <span class="n">{{ rows.length }} 家</span></h2></div>

@@ -5,6 +5,7 @@ export type OldStore = {
   id: number; poiId: string | null; name: string; brandKey: string | null; lng: number; lat: number;
   status: string; source: string;
   suspectThisMonth?: boolean; // 这个月刚标的疑似关店（同月重跑不升级成下线）
+  missedMonths?: number; // 这一轮连续搜不到里，这个月以外已经记过几个月
   coop: boolean; // 有客户对上（已合作）
   history: boolean; // 有客户关系、打卡或清单
   tel: string | null; hours: string | null; address: string; typecode: string | null; paused: boolean;
@@ -37,6 +38,8 @@ export const meters = (a: [number, number], b: [number, number]) => {
 };
 /** 同品牌门店相距多少米内按同一家处理（演示值） */
 export const NEAR = 80;
+/** 累计几个月搜不到才下线（演示值，最小 2） */
+export const OFFLINE_AFTER = 3;
 
 /**
  * old：库里这座城还在管的店（在营、疑似关店，以及没 POI 的销售上报店）；pois：这个月采到的（已按区县过滤）。
@@ -81,6 +84,7 @@ export function compare(old: OldStore[], pois: AmapPoi[], kwIds: Set<string>, co
       if (!s.poiId) continue; // 销售上报还没被收录的店不判关店
       if (s.status === "在营") out.push({ kind: "疑似关店", storeId: s.id });
       else if (s.suspectThisMonth) continue;
+      else if (Math.max(1, s.missedMonths ?? 0) + 1 < OFFLINE_AFTER) out.push({ kind: "疑似关店", storeId: s.id });
       else out.push({ kind: "下线", storeId: s.id, confirm: s.coop });
     }
   }
