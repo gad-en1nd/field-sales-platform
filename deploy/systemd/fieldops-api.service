@@ -1,0 +1,24 @@
+[Unit]
+Description=Field sales platform API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=fieldops
+Group=fieldops
+WorkingDirectory=/srv/fieldops/app/server
+EnvironmentFile=/etc/fieldops/app.env
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/fieldops/tmp /srv/fieldops/app/data
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

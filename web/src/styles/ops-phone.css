@@ -1,0 +1,41 @@
+/* 运营端手机版（<768）：底部四个标签（计划 / 片区 / 采购 / 更多），其余整页；片区是整屏地图 + 底部浮卡。
+   只挂在 body.ph.op 下，电脑版不受影响。 */
+body.ph.op { padding: 0; background: var(--bg); }
+body.ph.op .panel { background: var(--bg); box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.ph.op.nomap .panel { top: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); height: auto; border-radius: 0; display: flex; flex-direction: column; }
+body.ph.op .panel > .cc-side { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; overflow-wrap: anywhere; padding: 16px 16px 24px; gap: 14px; overscroll-behavior: contain; }
+body.ph.op .tabbar { grid-template-columns: repeat(4, minmax(0, 1fr)); height: calc(var(--tab-h) + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--ln); }
+body.ph.op .tabbar button { min-height: 40px; font-size: 12px; color: var(--ink-2); }
+body.ph.op .tabbar button.on { color: var(--ink); font-weight: 600; }
+body.ph.op .toast { bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom)); }
+
+/* 手机上的通用尺寸：触控 40px，输入框 16px 防 iOS 放大 */
+body.ph.op .cc-h1 { font-size: 22px; line-height: 30px; }
+body.ph.op .cc-sub, body.ph.op .cc-mut { font-size: 13px; }
+body.ph.op .cc-btn, body.ph.op .cc-btn.sm, body.ph.op .cc-btn.txt, body.ph.op .cc-ibtn { min-height: 40px; }
+body.ph.op .cc-ibtn { min-width: 40px; }
+body.ph.op .cc-input, body.ph.op .cc-select, body.ph.op input, body.ph.op select, body.ph.op textarea { font-size: 16px; }
+body.ph.op .cc-input, body.ph.op .cc-select { min-height: 40px; }
+body.ph.op .cc-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+body.ph.op .cc-seg::-webkit-scrollbar { display: none; }
+body.ph.op .cc-seg button { flex: none; min-height: 36px; }
+body.ph.op .cc-hd { flex-wrap: wrap; gap: 8px; }
+body.ph.op .cc-tb { font-size: 13px; }
+body.ph.op .ops-desk-only { justify-content: center; text-align: left; }
+
+/* 片区：整屏地图，面板变成底部浮卡 */
+body.ph.op.opmap #map { top: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); }
+body.ph.op.opmap .panel { top: auto; left: 8px; right: 8px; bottom: calc(var(--tab-h) + 8px + env(safe-area-inset-bottom)); height: auto; max-height: 62vh; max-height: 62dvh; border-radius: 14px; box-shadow: 0 4px 22px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+body.ph.op.opmap .panel > .cc-side { padding: 14px; gap: 10px; }
+body.ph.op.opmap .panel:has(.ar-sign) { background: none; box-shadow: none; }
+body.ph.op.opmap .panel:has(.ar-sign) > .cc-side { padding: 0; }
+body.ph.op.opmap .panel:has(.areas-side.list) { top: 0; left: 0; right: 0; bottom: calc(var(--tab-h) + env(safe-area-inset-bottom)); max-height: none; border-radius: 0; box-shadow: none; }
+
+/* 整宽工作页（客户采购、日报周报）在手机上同样是整页滚动 */
+body.ph.op .panel > .cc-page { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 24px; overscroll-behavior: contain; }
+body.ph.op .panel > .cc-page > .cc-in { gap: 20px; }
+/* 地图页的图例、浮卡在手机整页上不需要 */
+body.ph.op.nomap .cc-legend { display: none; }
+/* 客户采购详情盖住页面、留出底部标签栏（尺寸在 FinView 的手机断点里） */
+body.ph.op .fin-detail { z-index: 1250; }
+body.ph.op .fin-detail .bd { padding: 16px; }

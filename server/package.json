@@ -1,0 +1,42 @@
+{
+  "name": "fieldops-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "node --import tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/db/migrate.ts",
+    "import:cities": "tsx src/import/cities.ts",
+    "import:districts": "tsx src/import/districts.ts",
+    "import:stores": "tsx src/import/stores.ts",
+    "seed:test-accounts": "tsx src/import/test-accounts.ts",
+    "test": "vitest run",
+    "seed:org": "tsx src/import/org-demo.ts",
+    "import:ledger": "tsx src/import/ledger.ts",
+    "import:matches": "tsx src/import/matches.ts",
+    "reclassify": "tsx src/import/reclassify.ts",
+    "seed:sample-checkins": "tsx src/import/sample-checkins.ts"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.5",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

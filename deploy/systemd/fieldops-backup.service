@@ -1,0 +1,7 @@
+[Unit]
+Description=Field sales platform database backup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/srv/fieldops/app/deploy/pg-backup.sh

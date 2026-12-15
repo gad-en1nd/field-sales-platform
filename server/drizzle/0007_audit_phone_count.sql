@@ -1,0 +1,1 @@
+CREATE INDEX "audit_actor_table_action_at_idx" ON "audit_log" USING btree ("actor_user_id","table_name","action","at");

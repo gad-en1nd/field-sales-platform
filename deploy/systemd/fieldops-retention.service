@@ -1,0 +1,16 @@
+[Unit]
+Description=Field sales platform retention cleanup
+After=postgresql.service
+
+[Service]
+Type=oneshot
+User=fieldops
+Group=fieldops
+WorkingDirectory=/srv/fieldops/app/server
+EnvironmentFile=/etc/fieldops/app.env
+ExecStart=/usr/bin/node --import tsx src/jobs/retention.ts
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/srv/fieldops/tmp
+ProtectHome=yes
+PrivateTmp=yes

@@ -1,0 +1,1 @@
+ALTER TABLE "handover" ALTER COLUMN "to_sp_id" DROP NOT NULL;

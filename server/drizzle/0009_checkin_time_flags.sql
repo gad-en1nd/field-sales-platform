@@ -1,0 +1,2 @@
+ALTER TABLE "checkin" DROP CONSTRAINT "checkin_flags_ck";--> statement-breakpoint
+ALTER TABLE "checkin" ADD CONSTRAINT "checkin_flags_ck" CHECK (review_flags <@ array['距离异常', '定位不准', '无定位', '行程异常', '照片时间不符', '补传过晚', '设备时间超前', '拍摄时间异常']::text[]);

@@ -1,0 +1,113 @@
+/* 手机版“黑色站牌”。销售端、运营端共用，只挂在 body.ph 下，电脑版不受影响。
+   规则：黑牌只放下一步动作（下一站、这家店的到店打卡、选中片区的看计划）；其余屏的重点用大字、细线和留白，不套黑块；
+   选中一律黑底白字；主按钮黑色；红色只给保供预警和驳回。 */
+body.ph { --sign: #141414; --sign-dim: rgba(255, 255, 255, .6); --sign-ln: rgba(255, 255, 255, .28); --sign-chip: #5f5d59; --ph-gray: #8b8984; }
+
+/* 主按钮、选中状态 */
+body.ph .cc-btn.pri, body.ph .cc-btn.pri:hover { background: var(--sign); border-color: var(--sign); color: #fff; }
+body.ph .cc-btn.pri:disabled { opacity: .4; }
+body.ph .cc-seg { background: none; padding: 0; gap: 4px; }
+body.ph .cc-seg button { height: 36px; padding: 0 14px; border-radius: 18px; background: var(--sel); color: var(--ink-2); box-shadow: none; }
+body.ph .cc-seg button.on, body.ph .cc-seg button[aria-pressed="true"] { background: var(--sign); color: #fff; font-weight: 600; box-shadow: none; }
+body.ph .sales-sheet .sales-choice { border-radius: 20px; }
+body.ph .sales-sheet .sales-choice.on { background: var(--sign); border-color: var(--sign); color: #fff; font-weight: 600; }
+
+/* 标签栏：选中项的图标落在黑色胶囊里 */
+body.ph .tabbar button svg.i { width: 52px; height: 28px; padding: 4px 15px; box-sizing: border-box; border-radius: 14px; }
+body.ph .tabbar button.on { color: var(--ink); font-weight: 600; }
+body.ph .tabbar button.on svg.i { background: var(--sign); color: #fff; }
+
+/* 圆标：红 = 保供预警，灰 = 其他，空心勾 = 打过卡 */
+.ph-bul { flex: none; width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 13px; font-weight: 700; font-style: normal; color: #fff; background: var(--ph-gray, #8b8984); font-variant-numeric: tabular-nums; }
+.ph-bul.rd { background: var(--t-red); }
+.ph-bul.ok { background: none; color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--ln-2); }
+.ph-bul.sm { width: 22px; height: 22px; font-size: 11px; }
+.ph-bul :where(svg) { width: 14px; height: 14px; }
+
+/* 站牌 */
+.ph-sign { background: var(--sign, #141414); color: #fff; border-radius: 18px; padding: 16px 16px 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.ph-sign .eb { font-size: 12px; color: var(--sign-dim); letter-spacing: .06em; }
+.ph-sign .top { display: flex; align-items: flex-start; gap: 12px; }
+.ph-sign .nm { flex: 1; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: #fff; text-align: left; font-size: 23px; line-height: 29px; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; cursor: pointer; }
+.ph-sign .go { flex: none; width: 44px; height: 44px; display: grid; place-items: center; margin: -8px -8px 0 0; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.ph-sign .go svg.i { width: 32px; height: 32px; stroke-width: 2.6; }
+.ph-sign .bot { display: flex; align-items: center; gap: 10px; border-top: 1.5px solid var(--sign-ln); padding-top: 12px; }
+.ph-sign .bot .ph-bul:not(.rd):not(.ok) { background: var(--sign-chip); }
+.ph-sign .more { display: flex; gap: 4px; }
+.ph-sign .more .ph-bul { opacity: .8; }
+.ph-sign .sp { flex: 1; }
+.ph-sign .sub { font-size: 13px; color: var(--sign-dim); }
+.ph-sign .cta { height: 40px; padding: 0 18px; border: 0; border-radius: 20px; background: #fff; color: var(--sign); font: inherit; font-weight: 700; font-size: 14px; white-space: nowrap; cursor: pointer; }
+.ph-sign .cta:disabled { opacity: .45; cursor: not-allowed; }
+.ph-sign .stp { width: 34px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: #fff; padding: 0; cursor: pointer; }
+.ph-sign .stp:disabled { opacity: .3; cursor: not-allowed; }
+.ph-sign .stp.flip { transform: scaleX(-1); }
+
+/* 胶囊 */
+.ph-cap { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); }
+.ph-cap b { font-size: 15px; color: var(--ink); }
+.ph-cap button { border: 0; background: none; padding: 0; font: inherit; color: var(--ink-2); min-height: 32px; cursor: pointer; }
+.ph-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ph-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 0 14px 0 7px; border: 0; border-radius: 20px; background: var(--sel); font: inherit; font-size: 14px; color: var(--ink); cursor: pointer; text-align: left; }
+.ph-chip > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-chip .ph-bul { width: 24px; height: 24px; font-size: 12px; }
+.ph-chip.ok { color: var(--ink-3); }
+.ph-chip.on { box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* 日子条：选中黑底 */
+.ph-days { display: flex; gap: 4px; }
+.ph-days button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 0 5px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 13px; color: var(--ink-2); cursor: pointer; }
+.ph-days button i { font-style: normal; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ph-days button.on { background: var(--sign, #141414); color: #fff; font-weight: 600; }
+.ph-days button.on i { color: rgba(255, 255, 255, .6); }
+
+/* 不套黑块的屏：大数字 + 进度格 */
+.ph-stat { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+.ph-stat b { font-size: 52px; line-height: 1; font-weight: 800; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ph-stat small { font-size: 16px; font-weight: 600; color: var(--ink-3); }
+.ph-stat .sp { flex: 1; }
+.ph-stat .sub { font-size: 13px; color: var(--ink-2); text-align: right; }
+.ph-ticks { display: flex; gap: 3px; }
+.ph-ticks i { flex: 1; height: 4px; border-radius: 2px; background: var(--ln-2); }
+.ph-ticks i.f { background: var(--ink); }
+.ph-lead { margin: 0; font-size: 18px; line-height: 28px; }
+.ph-dot { display: inline-block; width: 8px; height: 8px; border-radius: 4px; background: var(--t-red); flex: none; vertical-align: middle; }
+
+/* 头部身份（我的、更多） */
+.ph-who { display: flex; align-items: center; gap: 14px; padding: 6px 0 4px; }
+.ph-who .av { width: 56px; height: 56px; border-radius: 28px; background: var(--sel); display: grid; place-items: center; font-size: 22px; font-weight: 800; flex: none; color: var(--ink); }
+.ph-who b { display: block; font-size: 28px; line-height: 34px; font-weight: 800; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.ph-who .cc-sub { font-size: 13px; }
+
+/* 细线行 */
+.ph-rows { display: flex; flex-direction: column; }
+.ph-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 0; border: 0; border-top: 1px solid var(--ln); background: none; font: inherit; color: var(--ink); text-align: left; width: 100%; }
+.ph-rows > .ph-row:first-child { border-top: 0; }
+button.ph-row, a.ph-row { cursor: pointer; text-decoration: none; }
+.ph-row .t { flex: 1; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+.ph-row .t b { font-size: 15px; font-weight: 600; line-height: 21px; }
+.ph-row .t span { font-size: 13px; color: var(--ink-2); }
+.ph-row .t.kv span { order: -1; }
+.ph-row .t.kv b { font-weight: 500; }
+.ph-row .v { flex: none; text-align: right; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ph-row .v small { display: block; font-size: 12px; font-weight: 400; color: var(--ink-3); }
+.ph-row .chev { flex: none; display: inline-flex; color: var(--ink-3); }
+.ph-row.danger { color: var(--t-red); }
+.ph-lh { padding: 16px 0 4px; font-size: 13px; color: var(--ink-2); }
+
+/* 单色小柱：最近一个月加深，预警的店最后一根红 */
+.ph-bars { display: flex; align-items: flex-end; gap: 3px; height: 28px; flex: none; }
+.ph-bars i { width: 6px; border-radius: 2px; background: var(--ln-2); }
+.ph-bars i:last-child { background: var(--ink); }
+.ph-bars.rd i:last-child { background: var(--t-red); }
+
+/* 保供预警一行（客户采购） */
+.ph-warn { display: flex; flex-direction: column; gap: 4px; padding: 4px 0 14px; border-bottom: 1px solid var(--ln); }
+.ph-warn .h { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; }
+.ph-warn .h button { margin-left: auto; border: 0; background: none; padding: 0; min-height: 32px; font: inherit; font-size: 13px; font-weight: 500; color: var(--ink-2); cursor: pointer; }
+.ph-warn .n { font-size: 14px; color: var(--ink-2); }
+
+/* 标签栏已有不透明底色。按压时只改透明度，不影响布局和地图手势。 */
+body.ph .tabbar { backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.ph :where(button, a, summary, [role="button"]) { touch-action: manipulation; }
+body.ph :where(button:enabled, a, summary, [role="button"]):active { opacity: .7; }

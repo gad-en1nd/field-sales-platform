@@ -1,0 +1,13 @@
+node_modules/
+dist/
+var/
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+
+# 示例数据由 scripts/make-demo-data.mjs 生成；真实数据不进仓库
+data/
+*.xlsx
+*.dump
